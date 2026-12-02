@@ -130,7 +130,7 @@
                 </div>
 
                 <!-- Custom Line Items -->
-                <div class="step" id="custom-items-step" style="display: none;">
+                <div class="step" id="custom-items-step">
                     <h3>Additional Charges (Optional):</h3>
                     <div id="custom-items-list"></div>
                     <button type="button" id="add-custom-item-btn" class="add-item-btn">+ Add Custom Item</button>
@@ -162,10 +162,12 @@
                         <p><strong>Transportation Cost:</strong> R<span id="result-transport-cost"></span></p>
                         <p id="custom-items-result" style="display: none;"><strong>Additional Charges:</strong> R<span id="result-custom-items"></span></p>
                         <p id="lines-result" style="display: none;"><strong>Other Services:</strong> R<span id="result-lines"></span></p>
+                        <p id="vat-result" style="display: none;"><strong>VAT:</strong> R<span id="result-vat"></span></p>
                         <p class="total"><strong>Total Quote:</strong> R<span id="result-total"></span></p>
                     </div>
                     <div class="quote-actions">
                         <label class="deposit-toggle"><input type="checkbox" id="deposit-required" checked> Deposit required</label>
+                        <label class="deposit-toggle"><input type="checkbox" id="vat-toggle"> Add VAT (<span id="vat-pct">15</span>%)</label>
                         <input type="text" id="quote-name-input" placeholder="Enter quote name (optional)"
                             class="quote-name-input">
                         <div class="quote-actions-row">
