@@ -3036,12 +3036,16 @@ class VinylQuoteApp {
             // totals
             need(48);
             const line = (l, v, yy) => { doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...DARK); doc.text(l, 125, yy); doc.text(v, 191, yy, { align: 'right' }); };
-            const depOn = quote.deposit_required !== false, depAmt = total * PRICING.depositPct / 100, depOutstanding = inv && depOn && paid < depAmt - 0.005;
+            const depOn = quote.deposit_required !== false, depAmt = total * PRICING.depositPct / 100, depPaid = num(quote.deposit_paid), depOutstanding = inv && depOn && depPaid <= 0.005;
             line('Subtotal', fmtR(net), y);
             let ly = y + 6;
             if (vatAmt > 0) { line(`VAT (${PRICING.vatPct}%)`, fmtR(vatAmt), ly); ly += 6; }
-            if (depOn) { line(`Deposit required (${PRICING.depositPct}%)`, fmtR(depAmt), ly); ly += 6; }
-            if (inv) { line('Amount paid', fmtR(paid), ly); ly += 6; }
+            if (depOn && !(inv && depPaid > 0.005)) { line(`Deposit required (${PRICING.depositPct}%)`, fmtR(depAmt), ly); ly += 6; }
+            if (inv) {
+                // one invoice that updates: once any deposit is recorded, the deposit stage is done and the balance is what remains
+                if (depPaid > 0.005) { line('Deposit received', fmtR(depPaid), ly); ly += 6; }
+                if (paid - depPaid > 0.005 || depPaid <= 0.005) { line(depPaid > 0.005 ? 'Further payments' : 'Amount paid', fmtR(paid - depPaid), ly); ly += 6; }
+            }
             y = ly - 1;
             doc.setFillColor(...DARK); doc.rect(120, y, 75, 11, 'F'); doc.setFillColor(...ORANGE); doc.rect(120, y, 2.5, 11, 'F');
             doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(255, 255, 255); doc.text(inv ? 'BALANCE DUE' : (vatAmt > 0 ? 'TOTAL INCL. VAT' : 'TOTAL'), 127, y + 7.2);
