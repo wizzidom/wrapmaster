@@ -1592,14 +1592,14 @@ class VinylQuoteApp {
                 .from('saved_quotes')
                 .select('*')
                 .eq('user_id', this.currentUser.id)
-                .order('created_at', { ascending: false });
+                .order('updated_at', { ascending: false, nullsFirst: false });
 
             if (error) {
                 this.showError('Failed to load saved quotes: ' + error.message);
                 return;
             }
 
-            this.savedQuotes = data || [];
+            this.savedQuotes = (data || []).sort((a, b) => new Date(b.updated_at || b.created_at) - new Date(a.updated_at || a.created_at));
             await this.loadJobMeta();
             this.updateFollowUpCount();
             // Exclude completed quotes from saved quotes view
@@ -2442,7 +2442,7 @@ class VinylQuoteApp {
         const rows = [];
         if (q.hasCab) rows.push({ service_type: 'kitchen', description: SERVICES.kitchen.name, colour: document.getElementById('cabinet-colour').value.trim() || null, qty: q.doors, unit: 'sides', unit_price: null, line_total: q.materialCost + q.installationFee, details: { sqm: q.squareMetres, material: q.materialName, rate: q.materialRate, custom: !!q.custom, finish_name: q.custom ? q.materialName : undefined } });
         this.serviceLines.forEach(x => rows.push(x));
-        const newCols = { customer_id: document.getElementById('customer-select').value || null, doors: q.totalSides, square_metres: q.totalSqm, project_days: q.projectDays, material_name: q.materialName, material_rate: q.materialRate, material_cost: q.materialCost, installation_fee: q.installationFee, food_cost: q.foodCost, transport_cost: q.transportCost, custom_items_total: q.customItemsTotal || 0, total_cost: q.totalCost, vat_enabled: document.getElementById('vat-toggle').checked, vat_amount: q.vat || 0, quote_name: document.getElementById('quote-name-input').value.trim() || old.quote_name, deposit_required: document.getElementById('deposit-required').checked };
+        const newCols = { customer_id: document.getElementById('customer-select').value || null, doors: q.totalSides, square_metres: q.totalSqm, project_days: q.projectDays, material_name: q.materialName, material_rate: q.materialRate, material_cost: q.materialCost, installation_fee: q.installationFee, food_cost: q.foodCost, transport_cost: q.transportCost, custom_items_total: q.customItemsTotal || 0, total_cost: q.totalCost, vat_enabled: document.getElementById('vat-toggle').checked, vat_amount: q.vat || 0, quote_name: document.getElementById('quote-name-input').value.trim() || old.quote_name, deposit_required: document.getElementById('deposit-required').checked, updated_at: new Date().toISOString() };
         const chk = r => { if (r.error) throw r.error; };
         try {
             chk(await supabase.from('saved_quotes').update(newCols).eq('id', id));
